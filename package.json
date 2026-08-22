@@ -10,7 +10,8 @@
     "typecheck": "tsc --noEmit",
     "test": "node --import tsx --test tests/*.test.ts",
     "gen:audio": "tsx scripts/generate-audio.ts",
-    "build:model": "tsx scripts/build-model.ts"
+    "build:model": "tsx scripts/build-model.ts",
+    "build:background": "tsx scripts/build-lumphini-background.ts"
   },
   "dependencies": {
     "@react-three/drei": "^10.7.8",

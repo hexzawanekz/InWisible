@@ -97,12 +97,18 @@ npm run gen:audio -- --only=greet
 | `npm run typecheck` | รัน `tsc --noEmit` |
 | `npm run gen:audio` | สร้างคลังเสียง static ใน `public/audio/` |
 | `npm run build:model` | รวมและบีบโมเดลเป็น `public/models/thui.glb` |
+| `npm run build:background` | สร้างภาพพื้นหลัง Lumphini ใน `public/background/lumphini/` |
+
+พื้นหลังตกแต่งเป็นทะเลสาบลัมพินีตอนเช้าสดใสแบบ layered มีเหี้ยแอบมองสามตัวและ
+ตัวหนึ่งอาบแดด การสร้างพื้นหลังเป็น deterministic และไม่จำเป็นสำหรับ `npm run build`
+ปกติ เพราะไฟล์ที่สร้างแล้วถูก commit ไว้ใน repository
 
 ## โครงสร้างที่เกี่ยวข้อง
 
 ```text
 app/
   page.tsx                    state machine เกมรอบละ 5 คำและการให้คะแนน
+  components/LumphiniBackground.tsx พื้นหลังทะเลสาบลัมพินีและเหี้ยตกแต่ง
   components/ThuiCow3D.tsx    โมเดลสามมิติและท่าเต้นตอบถูก
   components/ThuiCow2D.tsx    SVG สำรองระหว่างโหลดหรือไม่มี WebGL
   components/SpeechBalloon.tsx ลูกโป่งคำพูดที่ตอบสนองตามระดับเสียง
@@ -116,4 +122,5 @@ app/
 scripts/
   generate-audio.ts           สร้างไฟล์ static ด้วย TTS นอก runtime
   build-model.ts              รวมและบีบโมเดล GLB
+  build-lumphini-background.ts สร้างภาพพื้นหลัง Lumphini แบบ deterministic
 ```
