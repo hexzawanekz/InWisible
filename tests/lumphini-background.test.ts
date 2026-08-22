@@ -31,3 +31,10 @@ test("Lumphini background defines reduced-motion and safe interaction rules", as
   assert.match(css, /prefers-reduced-motion:\s*reduce/);
   assert.match(css, /@keyframes peekReveal/);
 });
+
+test("game page mounts Lumphini background with the celebration token", async () => {
+  const page = await readFile(path.join(process.cwd(), "app", "page.tsx"), "utf8");
+  assert.match(page, /import LumphiniBackground/);
+  assert.match(page, /<LumphiniBackground celebrateToken=\{celebrateToken\} \/>/);
+  assert.doesNotMatch(page, /GrasslandBackground/);
+});
