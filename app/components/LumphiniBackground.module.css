@@ -1,0 +1,94 @@
+.scene {
+  position: fixed;
+  inset: 0;
+  z-index: 0;
+  overflow: hidden;
+  pointer-events: none;
+  background: linear-gradient(180deg, #8fcfe5 0 52%, #55a4ba 52% 76%, #4b8b48 76%);
+}
+
+.layer {
+  position: absolute;
+  inset: 0;
+  background-position: center bottom;
+  background-repeat: no-repeat;
+  background-size: cover;
+  image-rendering: pixelated;
+}
+
+.skyline { background-image: url("/background/lumphini/skyline.webp"); }
+.trees { background-image: url("/background/lumphini/trees.webp"); }
+.lake { background-image: url("/background/lumphini/lake.webp"); }
+.foreground { background-image: url("/background/lumphini/foreground.webp"); z-index: 4; }
+
+.monitorSprite {
+  display: block;
+  width: 128px;
+  height: 64px;
+  background-image: url("/background/lumphini/varanus-sprite.webp");
+  background-size: 400% 200%;
+  background-repeat: no-repeat;
+  image-rendering: pixelated;
+}
+
+.peekSprite {
+  background-position-y: 0;
+  animation: peekFrames 1.4s steps(3) infinite;
+}
+
+.sunSprite { background-position-y: 100%; }
+
+.peeker,
+.sunbather {
+  position: absolute;
+  z-index: 5;
+}
+
+.peeker {
+  opacity: 0;
+  animation: peekReveal 42s linear infinite;
+}
+
+.peekLeft { left: -22px; bottom: 4%; }
+.peekRight { right: -18px; bottom: 10%; animation-delay: -14s; }
+.peekDistant { left: 18%; bottom: 18%; animation-delay: -28s; }
+.mirrorSprite { transform: scaleX(-1) scale(.82); }
+.distantSprite { transform: scale(.56); }
+.sunbather { right: 12%; bottom: 2%; transform: scale(1.04); }
+
+.celebrate {
+  animation: rewardFrames 900ms steps(3) 1;
+}
+
+@keyframes peekFrames {
+  from { background-position-x: 0; }
+  to { background-position-x: 100%; }
+}
+
+@keyframes rewardFrames {
+  from { background-position-x: 0; }
+  to { background-position-x: 100%; }
+}
+
+@keyframes peekReveal {
+  0%, 9% { opacity: 1; transform: translateY(0); }
+  12%, 100% { opacity: 0; transform: translateY(18px); }
+}
+
+@media (max-width: 640px) {
+  .peekDistant { display: none; }
+  .sunbather { right: 2%; transform: scale(.75); }
+}
+
+@media (max-height: 650px) {
+  .peekDistant { display: none; }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .peeker,
+  .monitorSprite {
+    animation: none;
+  }
+  .peeker { opacity: 0; }
+  .peekLeft { opacity: 1; }
+}
