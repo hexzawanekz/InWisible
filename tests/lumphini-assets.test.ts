@@ -1,5 +1,6 @@
 import assert from "node:assert/strict";
-import { mkdtemp, rm } from "node:fs/promises";
+import { createHash } from "node:crypto";
+import { mkdtemp, readFile, rm } from "node:fs/promises";
 import os from "node:os";
 import path from "node:path";
 import { test } from "node:test";
@@ -8,6 +9,17 @@ import {
   ASSET_FILES,
   buildLumphiniAssets,
 } from "../scripts/build-lumphini-background";
+
+const SHIPPING_DIR = path.join(
+  process.cwd(),
+  "public",
+  "background",
+  "lumphini",
+);
+
+function sha256(buffer: Buffer): string {
+  return createHash("sha256").update(buffer).digest("hex");
+}
 
 const SPRITE_FRAME_WIDTH = 128;
 const SPRITE_FRAME_HEIGHT = 64;
@@ -93,6 +105,31 @@ test("sunbather celebration frames make perceptible full-body changes", async ()
       assert.ok(
         ratio >= MIN_CELEBRATION_CHANGE_RATIO,
         `sunbather frame ${frameIndex} changes only ${(ratio * 100).toFixed(2)}% of pixels`,
+      );
+    }
+  } finally {
+    await rm(output, { recursive: true, force: true });
+  }
+});
+
+test("committed Lumphini shipping WebPs match a fresh deterministic rebuild", async () => {
+  const output = await mkdtemp(path.join(os.tmpdir(), "lumphini-shipping-"));
+
+  try {
+    await buildLumphiniAssets(output);
+
+    for (const file of ASSET_FILES) {
+      const shipping = await readFile(path.join(SHIPPING_DIR, file));
+      const rebuilt = await readFile(path.join(output, file));
+      assert.equal(
+        sha256(shipping),
+        sha256(rebuilt),
+        `${file} shipping bytes differ from a fresh deterministic rebuild`,
+      );
+      assert.deepEqual(
+        shipping,
+        rebuilt,
+        `${file} shipping buffer differs from a fresh deterministic rebuild`,
       );
     }
   } finally {

@@ -22,6 +22,11 @@ test("Lumphini background is decorative and supports celebration", async () => {
   assert.match(source, /aria-hidden="true"/);
   assert.match(source, /key=\{celebrateToken\}/);
   assert.match(source, /PEEK_SPOTS\.map/);
+  assert.doesNotMatch(source, /spriteClassName:\s*""/);
+  assert.doesNotMatch(
+    source,
+    /className=\{`\$\{styles\.monitorSprite\} \$\{styles\.peekSprite\} \$\{spot\.spriteClassName\}`\}/,
+  );
 });
 
 test("Lumphini background defines reduced-motion and safe interaction rules", async () => {
@@ -30,10 +35,29 @@ test("Lumphini background defines reduced-motion and safe interaction rules", as
   assert.match(css, /image-rendering:\s*pixelated/);
   assert.match(css, /prefers-reduced-motion:\s*reduce/);
   assert.match(css, /@keyframes peekReveal/);
+
+  const reducedMotion = css.match(
+    /@media \(prefers-reduced-motion:\s*reduce\)\s*{([\s\S]*?)}\s*$/,
+  );
+  assert.ok(reducedMotion, "missing prefers-reduced-motion: reduce block");
+  const reducedBody = reducedMotion[1];
+  assert.match(reducedBody, /\.peeker\s*,\s*\.monitorSprite\s*{[^}]*animation:\s*none/);
+  assert.match(reducedBody, /\.peeker\s*{[^}]*opacity:\s*0/);
+  assert.match(reducedBody, /\.peekLeft\s*{[^}]*opacity:\s*1/);
+  assert.doesNotMatch(reducedBody, /\.peekRight\s*{[^}]*opacity:\s*1/);
+  assert.doesNotMatch(reducedBody, /\.peekDistant\s*{[^}]*opacity:\s*1/);
+  assert.doesNotMatch(reducedBody, /\.sunbather\s*{[^}]*opacity:\s*0/);
+  assert.doesNotMatch(reducedBody, /\.sunbather\s*{[^}]*display:\s*none/);
+  assert.doesNotMatch(reducedBody, /\.sunSprite\s*{[^}]*opacity:\s*0/);
 });
 
-test("sunbather celebration displays all four sprite frames", async () => {
+test("peek and sunbather sprite playback use all four columns", async () => {
   const css = await readFile(cssPath, "utf8");
+  assert.match(css, /animation:\s*peekFrames 1\.4s steps\(4\) infinite/);
+  assert.match(
+    css,
+    /@keyframes peekFrames\s*{[^}]*from\s*{[^}]*background-position-x:\s*0[^}]*}[^}]*to\s*{[^}]*background-position-x:\s*133\.3333%/,
+  );
   assert.match(css, /animation:\s*rewardFrames 1200ms steps\(4\) 1/);
   assert.match(
     css,

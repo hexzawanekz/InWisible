@@ -33,7 +33,7 @@
 
 .peekSprite {
   background-position-y: 0;
-  animation: peekFrames 1.4s steps(3) infinite;
+  animation: peekFrames 1.4s steps(4) infinite;
 }
 
 .sunSprite { background-position-y: 100%; }
@@ -62,7 +62,7 @@
 
 @keyframes peekFrames {
   from { background-position-x: 0; }
-  to { background-position-x: 100%; }
+  to { background-position-x: 133.3333%; }
 }
 
 @keyframes rewardFrames {
