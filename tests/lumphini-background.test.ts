@@ -32,6 +32,15 @@ test("Lumphini background defines reduced-motion and safe interaction rules", as
   assert.match(css, /@keyframes peekReveal/);
 });
 
+test("sunbather celebration displays all four sprite frames", async () => {
+  const css = await readFile(cssPath, "utf8");
+  assert.match(css, /animation:\s*rewardFrames 1200ms steps\(4\) 1/);
+  assert.match(
+    css,
+    /@keyframes rewardFrames\s*{[^}]*from\s*{[^}]*background-position-x:\s*0[^}]*}[^}]*to\s*{[^}]*background-position-x:\s*133\.3333%/,
+  );
+});
+
 test("game page mounts Lumphini background with the celebration token", async () => {
   const page = await readFile(path.join(process.cwd(), "app", "page.tsx"), "utf8");
   assert.match(page, /import LumphiniBackground/);

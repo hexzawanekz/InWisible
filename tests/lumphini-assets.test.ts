@@ -9,6 +9,44 @@ import {
   buildLumphiniAssets,
 } from "../scripts/build-lumphini-background";
 
+const SPRITE_FRAME_WIDTH = 128;
+const SPRITE_FRAME_HEIGHT = 64;
+const MIN_CELEBRATION_CHANGE_RATIO = 0.1;
+
+async function changedPixelRatio(
+  spritePath: string,
+  leftA: number,
+  leftB: number,
+): Promise<number> {
+  const frame = async (left: number) =>
+    sharp(spritePath)
+      .extract({
+        left,
+        top: SPRITE_FRAME_HEIGHT,
+        width: SPRITE_FRAME_WIDTH,
+        height: SPRITE_FRAME_HEIGHT,
+      })
+      .ensureAlpha()
+      .raw()
+      .toBuffer();
+  const [a, b] = await Promise.all([frame(leftA), frame(leftB)]);
+  let changedPixels = 0;
+
+  for (let pixel = 0; pixel < SPRITE_FRAME_WIDTH * SPRITE_FRAME_HEIGHT; pixel += 1) {
+    const channelOffset = pixel * 4;
+    if (
+      a[channelOffset] !== b[channelOffset] ||
+      a[channelOffset + 1] !== b[channelOffset + 1] ||
+      a[channelOffset + 2] !== b[channelOffset + 2] ||
+      a[channelOffset + 3] !== b[channelOffset + 3]
+    ) {
+      changedPixels += 1;
+    }
+  }
+
+  return changedPixels / (SPRITE_FRAME_WIDTH * SPRITE_FRAME_HEIGHT);
+}
+
 test("Lumphini builder emits the complete lossless WebP set under 600 KiB", async () => {
   const output = await mkdtemp(path.join(os.tmpdir(), "lumphini-assets-"));
 
@@ -33,6 +71,29 @@ test("Lumphini builder emits the complete lossless WebP set under 600 KiB", asyn
         assert.equal(metadata.width, 960);
         assert.equal(metadata.height, 540);
       }
+    }
+  } finally {
+    await rm(output, { recursive: true, force: true });
+  }
+});
+
+test("sunbather celebration frames make perceptible full-body changes", async () => {
+  const output = await mkdtemp(path.join(os.tmpdir(), "lumphini-celebration-"));
+
+  try {
+    await buildLumphiniAssets(output);
+    const spritePath = path.join(output, "varanus-sprite.webp");
+
+    for (let frameIndex = 1; frameIndex < 4; frameIndex += 1) {
+      const ratio = await changedPixelRatio(
+        spritePath,
+        0,
+        frameIndex * SPRITE_FRAME_WIDTH,
+      );
+      assert.ok(
+        ratio >= MIN_CELEBRATION_CHANGE_RATIO,
+        `sunbather frame ${frameIndex} changes only ${(ratio * 100).toFixed(2)}% of pixels`,
+      );
     }
   } finally {
     await rm(output, { recursive: true, force: true });

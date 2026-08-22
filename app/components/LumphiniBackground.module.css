@@ -57,7 +57,7 @@
 .sunbather { right: 12%; bottom: 2%; transform: scale(1.04); }
 
 .celebrate {
-  animation: rewardFrames 900ms steps(3) 1;
+  animation: rewardFrames 1200ms steps(4) 1;
 }
 
 @keyframes peekFrames {
@@ -67,7 +67,7 @@
 
 @keyframes rewardFrames {
   from { background-position-x: 0; }
-  to { background-position-x: 100%; }
+  to { background-position-x: 133.3333%; }
 }
 
 @keyframes peekReveal {

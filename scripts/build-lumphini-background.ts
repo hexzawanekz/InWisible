@@ -130,9 +130,9 @@ function monitorSprite(): Buffer {
   ].join("");
   const sunFrames = [
     monitorFrame(0, 64, 0, 0),
-    monitorFrame(128, 64, 4, 0),
-    monitorFrame(256, 64, 8, 7),
-    monitorFrame(384, 64, 3, 0),
+    monitorFrame(128, 60, 4, 0),
+    monitorFrame(256, 56, 8, 7),
+    monitorFrame(384, 60, 3, 0),
   ].join("");
   return svg(512, 128, peekFrames + sunFrames);
 }
